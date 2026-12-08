@@ -3025,3 +3025,6 @@ Mel: villagers' story chapters read as broken-up speech without context; thank-y
 - Mel asked why the seasons hadn't changed since September: they do (trees and grass via body.season-* CSS, crops by season lists), but September to November is all autumn; winter starts on 1 December.
 
 ## Build v254 (round 323) published at Mel's say-so without a full run; the round 322 and 323 unit checks passed and every snowy scene was checked in pictures. Section 26 sent to the public session.
+
+## Round 324: Bobbins & Bolts, the haberdashery at the Old Bridge (Mel: "Can I have more cloth/fabric/velvet options for the ribbon. Like a haberdasher in the country somewhere ... I want a big range"; "Old Bridge, and do 1, 2 and 5")
+- data/fabrics.js (30 fabrics, six families), game/haber.js (buy by the metre, cut into bows, pinking shears, sachets, patchwork, three panels), wrap.js (fabric ribbons and fabric wraps), paper-icons.js and icons.js (fabric, reel, bundle, sachet, cushion, quilt), lavender data/art/rooms (the shop on the riverbank, Mireille, the room with three spots), core.js routing. Port doc section 27. Pictures: screens-bottom-row/round324-*.png.

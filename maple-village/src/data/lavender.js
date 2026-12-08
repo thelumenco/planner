@@ -128,6 +128,7 @@ export const LV_TOWNS = {
     acts: {darren: {hb_bank: {act: "float", at: [180, 612], dir: 1}}, gonggong: {hb_bank: {act: "picnic", at: [380, 480], dir: -1}}}, rooms: {
       bv_hepicerie: room("bvhepicerie", "L'Épicerie", "The épicerie: cheeses and saucisson hanging, olives in tubs, jars of tapenade, picnic baskets ready to go, and a bicycle parked against the counter."),
       bv_hglace: room("bvhglace", "Glacier du Pont", "The ice-cream shop: a long glass case of gelato in swirls, lavender, honey, apricot and melon, and a little bench outside in the shade."),
+      bv_hhaber: room("bvhhaber", "Bobbins & Bolts", "Bobbins & Bolts: bolts of fabric floor to ceiling, ribbons on spools, a long cutting table and a sewing machine under the window. Mireille looks up over her glasses. \"Bonjour! A metre of something lovely?\""),   // round 324: the haberdashery
       bv_hmill: room("bvhmill", "Le Vieux Moulin", "The old mill, now a restaurant: the great wheel turning outside the window, stone walls, white tablecloths, and the sound of water under the floor.")},
     lines: {mum: ["A picnic by the river under the willows. Perfect.", "Listen: the water, the wheel, the birds. That's all."],
       dad: ["That bridge was built without a single drop of mortar. Just stones.", "Pooh-sticks. I'm the champion. Ask anyone."],
@@ -142,6 +143,7 @@ export const LV_TOWNS = {
       bvhmeadow: "The meadow: long grass and poppies down to the water, perfect for a picnic rug.",
       bvhepicerie: "L'Épicerie: a little grocer's with a striped awning and baskets out front.",
       bvhglace: "Glacier du Pont: a pale blue shop with a big ice-cream cone on the sign.",
+      bvhhaber: "Bobbins & Bolts: the old mill house, its window full of fabric bolts and spools of ribbon.",
       bvhmill: "The old mill: stone walls, a great wooden wheel turning in the race, and tables by the water."}},
   bv_chapel: {...VAN, n: "Chapel Hill", region: "lavender", screens: ["hc_goats", "hc_chapel"], arrive: ["hc_goats", [130, 560]], station: "bvvan_chapel", music: "bb_chapel",
     blurb: "A goat farm on a hillside of wild thyme, with a fromagerie and a farm bistro, and at the top of the hill a tiny stone chapel among the cypresses, where everyone comes to watch the sunset.",
@@ -201,7 +203,7 @@ export const LV_PLACES = {
   bvhbridge: P("hb_bridge", "The old bridge", [260, 252], [260, 170], "The bridge."), bvhwillow: P("hb_bridge", "The willow and the swing", [420, 420], [420, 320], "The willow."),
   bvhToBank: P("hb_bridge", "Along the riverbank", [504, 480], [476, 420], "East along the bank.", {bridge: "hb_bank"}),
   bvhepicerie: P("hb_bank", "L'Épicerie", [110, 252], [110, 140], "The épicerie."), bvhglace: P("hb_bank", "Glacier du Pont", [260, 252], [260, 140], "The ice-cream shop."),
-  bvhmill: P("hb_bank", "Le Vieux Moulin", [410, 252], [410, 130], "The old mill."), bvhmeadow: P("hb_bank", "The meadow", [300, 470], [300, 420], "The meadow."),
+  bvhmill: P("hb_bank", "Le Vieux Moulin", [410, 252], [410, 130], "The old mill."), bvhhaber: P("hb_bank", "Bobbins & Bolts", [420, 432], [420, 318], "The haberdashery."), bvhmeadow: P("hb_bank", "The meadow", [300, 470], [300, 420], "The meadow."),
   bvhToBridge: P("hb_bank", "Back to the bridge", [16, 480], [44, 420], "West, back to the bridge.", {bridge: "hb_bridge"}),
   bvvan_chapel: P("hc_goats", "The campervan", [130, 560], [130, 470], "Your campervan."),
   bvhfromage: P("hc_goats", "The fromagerie", [110, 252], [110, 140], "The fromagerie."), bvhbistro: P("hc_goats", "The farm bistro", [410, 252], [410, 140], "The bistro."),
@@ -227,9 +229,9 @@ export const LV_BOUNDS = {
 export const LV_OBST = {
   hv_rows: [[360, 270, 440, 296]], hv_still: YARD, hm_square: [...ROW3, [222, 430, 298, 464], [360, 500, 440, 520]], hm_lanes: [[90, 380, 190, 430], [240, 200, 360, 250]],
   hp_street: YARD, hp_garden: [[130, 340, 270, 386], [320, 360, 460, 406]], hs_hives: [[44, 150, 186, 250], [334, 150, 476, 250], [180, 360, 320, 396]], hs_fields: [[200, 150, 330, 240], [190, 360, 330, 420]],
-  hb_bridge: [[380, 300, 460, 400]], hb_bank: [...ROW3, [250, 420, 350, 460]], hc_goats: [[44, 150, 176, 250], [344, 150, 476, 250], [190, 350, 330, 410]], hc_chapel: [[190, 90, 330, 246], [350, 400, 430, 420]],
+  hb_bridge: [[380, 300, 460, 400]], hb_bank: [...ROW3, [250, 420, 350, 460], [362, 344, 478, 424]], hc_goats: [[44, 150, 176, 250], [344, 150, 476, 250], [190, 350, 330, 410]], hc_chapel: [[190, 90, 330, 246], [350, 400, 430, 420]],
   // the rooms (round 162): the counter (or the organ, the furnace, the extractor) and the furniture round the edges
-  ...Object.fromEntries(["bv_hstill", "bv_hshop", "bv_htea", "bv_hboul", "bv_hnougat", "bv_hcafe", "bv_hperfume", "bv_hsavon", "bv_hglass", "bv_hhoney", "bv_hcandle", "bv_hkitchen", "bv_hepicerie", "bv_hglace", "bv_hmill", "bv_hfromage", "bv_hbistro"]
+  ...Object.fromEntries(["bv_hstill", "bv_hshop", "bv_htea", "bv_hboul", "bv_hnougat", "bv_hcafe", "bv_hperfume", "bv_hsavon", "bv_hglass", "bv_hhoney", "bv_hcandle", "bv_hkitchen", "bv_hepicerie", "bv_hglace", "bv_hmill", "bv_hhaber", "bv_hfromage", "bv_hbistro"]
     .map(r => [r, [[140, 222, 380, 300], [40, 430, 130, 500], [396, 440, 490, 505]]])),
   bv_hchapel: [[120, 380, 220, 420], [300, 380, 400, 420], [210, 200, 310, 300]],
   bv_hpaper: [[200, 215, 320, 290], [30, 290, 116, 348], [30, 405, 120, 462], [404, 278, 494, 350], [410, 362, 490, 466], [34, 500, 186, 560], [400, 496, 494, 566]]

@@ -114,6 +114,11 @@ export const LV_PEOPLE = [
     [slot("8:00", "18:00", "bv_hepicerie", DESK, {dir: -1})],
     ["A picnic: bread, cheese, tomatoes, a little saucisson. Done.", "The meadow is the best table in Provence.", "Pooh-sticks? From the middle of the bridge. Always."],
     "Nadia! Shall I pack you a basket for the meadow?", "The épicerie's shut. Nadia's having her own picnic."),
+  // round 324: Mireille keeps Bobbins & Bolts, the haberdashery in the old mill house
+  P("lvmireille", "Mireille", "Keeps Bobbins & Bolts, the haberdashery", {skin: "#F2D3B8", hair: "#8A8279", hairStyle: "bun", top: "#9A7CC8", bottom: "#3B3530", extra: "apron", specs: "#8A6A42"},
+    [slot("9:00", "17:30", "bv_hhaber", DESK, {dir: -1})],
+    ["Velvet for Christmas, gingham for picnics, lace for weddings. And linen for everything else.", "Measure twice, cut once. My grandmother said it, and her grandmother.", "Keep your offcuts! Every one is a square of a quilt."],
+    "Mireille. Bonjour! A metre of something lovely?", "Bobbins & Bolts is shut. Mireille's gone home to her own sewing."),
   P("lvsylvie", "Sylvie", "Makes the ice cream at Glacier du Pont", {skin: "#F6D9C4", hair: "#E8C48E", hairStyle: "bob", top: "#E8A0B4", bottom: "#FFFDF6", extra: "apron"},
     [slot("10:00", "19:00", "bv_hglace", DESK, {dir: -1})],
     ["Lavender from Émile, honey from Odile, apricots from my uncle.", "The pale purple one. Trust me.", "Two scoops, two flavours. That's the minimum."],

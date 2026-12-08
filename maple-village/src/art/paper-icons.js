@@ -6,6 +6,7 @@
 //   pppress_<col>_<add>      a pressed stack, flat and damp
 //   pp_<col>_<add>           a dry sheet with torn deckle edges and its flecks
 // Every icon is [fills, ink lines], like the rest of icons.js.
+import { FABRICS } from "../data/fabrics.js";
 const f = c => `style="fill:${c}"`;
 export const COL = {natural: "#EFE6D2", blush: "#F2C4C4", sage: "#C6D6B2", ink: "#9DB4D0", kraft: "#C9A27E", gold: "#E3B84A", red: "#C8432F", green: "#4E7A4E"};   // (the last four: shop-bought wrapping paper, round 188)
 export const WET = {natural: "#D9CDB2", blush: "#DDA6A8", sage: "#A9BE94", ink: "#7E98B8", kraft: "#A8835E", gold: "#C4962E", red: "#9E2F22", green: "#355A35"};
@@ -54,6 +55,21 @@ export function paperIcon(name){
 // ribbons (a spool), tags, stamps, and a wrapped parcel that builds up layer by layer as Mel picks each thing:
 //   wrp_<col>_<add>_<stamp>_<ribbon>_<tag>   ("none" for anything not chosen yet)
 export const RIBBON_COL = {gingham: "#C8432F", velvet: "#7A1F3D", twine: "#C9A27E"};
+// round 324: every fabric from the haberdashery is a ribbon too, in its own colour
+for (const [k, fb] of Object.entries(FABRICS)) RIBBON_COL[k] = fb.col;
+// a fabric's pattern over a rectangle (for the bolt, the reel and the cloth bundle)
+export function fabricPat(key, x, y, w, h){
+  const fb = FABRICS[key]; if (!fb) return ""; const c = fb.col2;
+  if (fb.pat === "gingham") { let o = ""; for (let i = 0; i < Math.ceil(w/2.4); i++) o += i % 2 ? `<rect x="${(x + i*2.4).toFixed(1)}" y="${y}" width="1.2" height="${h}" fill="${c}" opacity=".55"/>` : ""; for (let j = 0; j < Math.ceil(h/2.4); j++) o += j % 2 ? `<rect x="${x}" y="${(y + j*2.4).toFixed(1)}" width="${w}" height="1.2" fill="${c}" opacity=".55"/>` : ""; return o; }
+  if (fb.pat === "dots") { let o = ""; for (let i = 0; i < w/3; i++) for (let j = 0; j < h/3; j++) o += `<circle cx="${(x + 1.5 + i*3 + (j % 2)*1.5).toFixed(1)}" cy="${(y + 1.5 + j*3).toFixed(1)}" r=".55" fill="${c}"/>`; return o; }
+  if (fb.pat === "stripe") { let o = ""; for (let i = 0; i < w/2.6; i++) if (i % 2) o += `<rect x="${(x + i*2.6).toFixed(1)}" y="${y}" width="1.3" height="${h}" fill="${c}"/>`; return o; }
+  if (fb.pat === "floral") { let o = ""; for (let i = 0; i < w/4; i++) for (let j = 0; j < h/4; j++) if ((i + j) % 2 === 0) o += `<circle cx="${(x + 2 + i*4).toFixed(1)}" cy="${(y + 2 + j*4).toFixed(1)}" r=".9" fill="${c}"/><circle cx="${(x + 2 + i*4).toFixed(1)}" cy="${(y + 2 + j*4).toFixed(1)}" r=".35" fill="#F3C969"/>`; return o; }
+  if (fb.pat === "tartan") return [0, 1, 2].map(i => `<rect x="${(x + w*(i + .5)/3 - .8).toFixed(1)}" y="${y}" width="1.6" height="${h}" fill="${c}" opacity=".85"/><rect x="${x}" y="${(y + h*(i + .5)/3 - .8).toFixed(1)}" width="${w}" height="1.6" fill="${c}" opacity=".85"/>`).join("") + `<rect x="${x}" y="${(y + h/2 - .25).toFixed(1)}" width="${w}" height=".5" fill="#F3C969"/>`;
+  if (fb.pat === "lace") { let o = ""; for (let i = 0; i < w/3; i++) for (let j = 0; j < h/3; j++) o += `<circle cx="${(x + 1.5 + i*3).toFixed(1)}" cy="${(y + 1.5 + j*3).toFixed(1)}" r=".9" fill="none" stroke="${c}" stroke-width=".4"/>`; return o; }
+  if (fb.pat === "linen") return Array.from({length: Math.ceil(h/1.6)}, (_, j) => `<path d="M${x} ${(y + .8 + j*1.6).toFixed(1)}h${w}" stroke="${c}" stroke-width=".3" opacity=".7"/>`).join("");
+  if (fb.pat === "lame") return `<path d="M${x + w*.2} ${y + h*.3}l.5 1l1 .5l-1 .5l-.5 1l-.5 -1l-1 -.5l1 -.5zM${x + w*.7} ${y + h*.65}l.5 1l1 .5l-1 .5l-.5 1l-.5 -1l-1 -.5l1 -.5z" fill="${c}"/><path d="M${x} ${y + h*.5}L${x + w} ${y + h*.2}" stroke="${c}" stroke-width=".8" opacity=".6"/>`;
+  return `<path d="M${x + 1} ${y + h - 1}L${x + w - 1} ${y + 1}" stroke="${c}" stroke-width="${fb.pat === "velvet" ? 1.6 : 1}" opacity="${fb.pat === "velvet" ? .45 : .7}"/>`;   // velvet's pile, satin's sheen
+}
 const STAMP_INK = {natural: "#8A6A42", blush: "#B24A5E", sage: "#4E6A3E", ink: "#2F3B73", kraft: "#5A3A22", gold: "#7A5A1A", red: "#FFFDF6", green: "#FFFDF6"};
 // a tiny stamp motif at (x, y)
 function motif(k, x, y, c){
@@ -65,6 +81,16 @@ function motif(k, x, y, c){
   return "";
 }
 export function wrapIcon(name){
+  if (/^fab_/.test(name)) { const k = name.slice(4), fb = FABRICS[k]; if (!fb) return null;   // round 324: a folded metre of fabric
+    return [`<path d="M4 8h16v10H4z" ${f(fb.col)}/>${fabricPat(k, 4, 8, 16, 10)}<path d="M4 8q-2 2.5 0 5q-2 2.5 0 5" ${f(fb.col)}/><path d="M20 8l-3 -3h-13l3 3z" ${f(fb.col2 && fb.pat !== "gingham" && fb.pat !== "dots" && fb.pat !== "stripe" ? fb.col2 : fb.col)}/>`,
+      `<path d="M4 8h16v10H4zM20 8l-3 -3h-13l3 3M4 13h16"/>`]; }
+  if (/^fwr_/.test(name)) { const [, k, ribbon, tag] = name.split("_"), fb = FABRICS[k]; if (!fb) return null; const rc = RIBBON_COL[ribbon];   // a gift knotted in cloth
+    let a = `<path d="M4 20q-1 -8 4 -11h8q5 3 4 11z" ${f(fb.col)}/>${fabricPat(k, 5, 10, 14, 9)}<path d="M8 9q-3 -4 -1 -6q3 1 5 6q2 -5 5 -6q2 2 -1 6z" ${f(fb.col)}/>`;
+    if (rc) a += `<path d="M9.5 9h5v1.8h-5z" ${f(rc)}/>`;
+    if (tag && tag !== "none") a += `<path d="M18.5 14l2 -1.6h2.4v4.4h-2.4z" ${f(tag === "seeded" ? "#C6D6B2" : "#FFFDF6")}/>`;
+    return [a, `<path d="M4 20q-1 -8 4 -11h8q5 3 4 11zM8 9q-3 -4 -1 -6q3 1 5 6q2 -5 5 -6q2 2 -1 6"/>${tag && tag !== "none" ? `<path d="M18.5 14l2 -1.6h2.4v4.4h-2.4z"/>` : ""}`]; }
+  if (/^rb_/.test(name) && FABRICS[name.slice(3)]) { const k = name.slice(3), fb = FABRICS[k];   // round 324: a reel of the haberdashery's ribbon
+    return [`<rect x="6" y="5" width="12" height="14" rx="2" ${f("#E8DCC8")}/><rect x="8" y="7" width="8" height="10" ${f(fb.col)}/>${fabricPat(k, 8, 7, 8, 10)}`, `<rect x="6" y="5" width="12" height="14" rx="2"/><path d="M6 7h12M6 17h12"/>`]; }
   if (/^rb_/.test(name)) { const c = RIBBON_COL[name.slice(3)] || "#C8432F", gingham = name === "rb_gingham";
     return [`<rect x="6" y="5" width="12" height="14" rx="2" ${f("#E8DCC8")}/><rect x="8" y="7" width="8" height="10" ${f(c)}/>${gingham ? [0, 1, 2].map(i => `<rect x="${8 + (i % 2)*4}" y="${7 + i*3.4}" width="4" height="3.4" fill="#FFFDF6" opacity=".8"/>`).join("") : ""}<path d="M16 12q4 2 2 8" style="fill:none;stroke:${c};stroke-width:1.6"/>`,
       `<rect x="6" y="5" width="12" height="14" rx="2"/><path d="M6 7h12M6 17h12"/>`]; }

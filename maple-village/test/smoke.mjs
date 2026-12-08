@@ -2286,6 +2286,25 @@ for (const vp of [{ name: "phone", width: 390, height: 844 }, { name: "desktop",
     check(wr(vx.xmasDress("bay", has(["scoop", "cocoa"]), false)) === 2 && wr(vx.xmasDress("bay", has(["scoop"]), false)) === 1 && vx.xmasDress("bay", has([]), false) === "" && wr(vx.xmasDress("vineyard", has(["vine"]), false)) === 1
       && wr(vx.xmasDress("hlane", has([]), false)) === 4 && wr(vx.xmasDress("lane", has([]), false)) === 4 && wr(vx.xmasDress("base", has([]), false)) === 1,
       "the Scoop Shack, the Cocoa Room and the wine shop get wreaths and lights once they're yours; every house and cottage gets them too"); }
+  { // round 324: Bobbins & Bolts, the haberdashery at the Old Bridge
+    const hb = await import(new URL("../src/game/haber.js", import.meta.url)), fbm = await import(new URL("../src/data/fabrics.js", import.meta.url)), wr = await import(new URL("../src/game/wrap.js", import.meta.url));
+    const it = await import(new URL("../src/data/items.js", import.meta.url)), ic = await import(new URL("../src/art/icons.js", import.meta.url)), xm = await import(new URL("../src/game/xmas.js", import.meta.url)), sp = ic.icon("sparkle");
+    const keys = Object.keys(fbm.FABRICS);
+    check(keys.length >= 30 && keys.every(k => /^[a-z]+$/.test(k) && it.ITEMS["fab_" + k] && it.ITEMS["rb_" + k] && wr.RIBBONS[k] && !wr.RIBBONS[k].price) && keys.every(k => ic.icon("fab_" + k) !== sp && ic.icon("rb_" + k) !== sp)
+      && Object.keys(fbm.FAMS).every(fm => keys.some(k => fbm.FABRICS[k].fam === fm)) && keys.every(k => fbm.FABRICS[k].price >= 3 && fbm.FABRICS[k].price <= 10),
+      `thirty fabric bolts in six families, each a metre, a ribbon and its own picture, 3 to 10 coins a metre (${keys.length}) (round 324)`);
+    const F = {coins: 50, inv: {box4: 1, bq_lavender: 1}};
+    check(hb.buyMetre(F, "vplum") && F.coins === 42 && F.inv.fab_vplum === 1 && hb.cutMetre(F, "vplum") === 4 && F.inv.rb_vplum === 4 && !F.inv.fab_vplum && F.haber.scraps === 1
+      && hb.buyMetre(F, "gred", true) && F.coins === 37 && F.inv.rb_gred === 4 && F.haber.scraps === 2 && !wr.buyReel(F, "vplum"),
+      "buy a metre and cut it into four bows (leaving an offcut), or have Mireille cut it for a coin more; fabric ribbons aren't sold as reels");
+    check(hb.sewSachets(F) === 2 && F.inv.lav_sachet === 2 && !F.inv.bq_lavender && F.haber.scraps === 1 && !hb.sewSachets(F) && !hb.sewPatchwork(F, "cushion") && xm.stallGood("lav_sachet") && xm.stallGood("pw_quilt"),
+      "an offcut and a bunch of lavender sew two sachets; patchwork waits for enough offcuts; sachets and patchwork can go on the Christmas stall");
+    F.haber.scraps = 16; F.coins = 30;
+    check(hb.sewPatchwork(F, "quilt") === "pw_quilt" && F.haber.scraps === 0 && it.ITEMS.pw_quilt.price > it.ITEMS.pw_cushion.price && hb.buyShears(F) && F.coins === 5 && hb.bowsPer(F) === 5,
+      "sixteen offcuts make a quilt; pinking shears (25) give five bows a metre");
+    F.inv.fab_floral = 1; const id = wr.wrapIt(F, {item: "box4", paper: "fab_floral", ribbon: "vplum", stamp: "bee"}), W = it.ITEMS[id];
+    check(id && /wrapped in meadow floral/.test(W.n) && /^fwr_floral_vplum_none$/.test(W.ico) && ic.icon(W.ico) !== sp && W.price === it.ITEMS.box4.price + 3 + 2 && !F.inv.fab_floral && F.inv.rb_vplum === 3,
+      "a metre of fabric wraps a gift, knotted on top, with a velvet bow (no stamp on cloth): worth five more than unwrapped"); }
   { // round 323: December snow, the snowbanks after, and winter clothes
     const vx = await import(new URL("../src/art/village-extras.js", import.meta.url)), pp = await import(new URL("../src/art/people.js", import.meta.url));
     const w = vx.showerAt("2026-12-01"), mid = Math.floor((w.from + w.to)/2);
@@ -5376,6 +5395,33 @@ for (const vp of [{ name: "phone", width: 390, height: 844 }, { name: "desktop",
   const ride = await page.locator("#actors .rideby").count(), arm = ride ? await page.locator("#actors .rideby .armL").first().evaluate(n => getComputedStyle(n).animationName) : "";
   await page.evaluate(() => window.__mapleScene("hall")); await page.waitForTimeout(1500);
   check(ride === 1 && arm === "none" && await page.locator("#actors .rideby").count() === 0, `Tomo rides by with his hands on the handlebars (arms: ${arm || "no ride"}), and his ride doesn't follow you indoors`);
+  await page.close();
+}
+{
+  console.log("\nBobbins & Bolts, the haberdashery at the Old Bridge (round 324)");
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.on("pageerror", e => errors.push(`haberdashery pageerror: ${e.message}`));
+  await page.addInitScript(() => { if (!/haber=1/.test(location.search)) return; const f = JSON.parse(localStorage.getItem("fox.fox") || "null"); if (!f) return;
+    f.trip = {town: "bv_bridge", day: "2026-12-08", party: [], from: 540, by: "van"}; f.coins = 300; f.inv = Object.assign(f.inv || {}, {bq_lavender: 1});
+    const j = JSON.stringify(f); localStorage.setItem("fox.fox", j); Object.keys(localStorage).filter(k => /^stub:.*\/fox$/.test(k)).forEach(k => localStorage.setItem(k, j)); });
+  await page.goto(url + "?reset=1&seed=1&time=11:00&date=2026-12-08"); await page.waitForTimeout(1200);
+  await page.goto(url + "?seed=1&time=11:00&date=2026-12-08&haber=1"); await page.waitForTimeout(1500);
+  await page.evaluate(() => window.__mapleScene("hb_bank")); await page.waitForTimeout(1200);
+  check(await page.locator('#world [data-place="bvhhaber"]').count() === 1, "on the riverbank at the Old Bridge: Bobbins & Bolts");
+  await page.locator('#world [data-place="bvhhaber"]').dispatchEvent("click"); await page.waitForFunction(() => /Bobbins/.test(document.querySelector("#sceneName").textContent), null, { timeout: 20000 });
+  await page.waitForTimeout(1000);
+  check(await page.locator('#world [data-rdspot^="bv_hhaber"]').count() === 3, "inside: the counter, the cutting table and the sewing table");
+  await page.locator('#world [data-rdspot="bv_hhaber"]').dispatchEvent("click"); await page.waitForSelector('#ctx [data-hb="buy:vplum"]', { timeout: 20000 });
+  await page.click('#ctx [data-hb="buy:vplum"]'); await page.waitForTimeout(300);
+  await page.click('#ctx [data-hbcut]'); await page.waitForTimeout(300); await page.click('#ctx [data-hb="fam:festive"]'); await page.waitForTimeout(300); await page.click('#ctx [data-hb="buycut:tartan"]'); await page.waitForTimeout(300);
+  let f = await page.evaluate(() => JSON.parse(localStorage.getItem("fox.fox")));
+  check(f.inv.fab_vplum === 1 && f.inv.rb_tartan === 4 && f.coins === 300 - 8 - 7, `buy a metre of plum velvet, and a metre of tartan cut into bows (coins ${f.coins})`);
+  await page.click("#ctx [data-close]").catch(() => {});
+  await page.locator('#world [data-rdspot="bv_hhabercut"]').dispatchEvent("click"); await page.waitForSelector('#ctx [data-hb="cut:vplum"]', { timeout: 20000 }); await page.click('#ctx [data-hb="cut:vplum"]'); await page.waitForTimeout(300);
+  await page.click("#ctx [data-close]").catch(() => {});
+  await page.locator('#world [data-rdspot="bv_hhabersew"]').dispatchEvent("click"); await page.waitForSelector('#ctx [data-hb="sachet"]', { timeout: 20000 }); await page.click('#ctx [data-hb="sachet"]'); await page.waitForTimeout(300);
+  f = await page.evaluate(() => JSON.parse(localStorage.getItem("fox.fox")));
+  check(f.inv.rb_vplum === 4 && !f.inv.fab_vplum && f.inv.lav_sachet === 2 && f.haber.scraps === 1, "cut the velvet into four bows at the cutting table, then sew two lavender sachets from an offcut");
   await page.close();
 }
 {

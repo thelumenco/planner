@@ -114,6 +114,7 @@ import { bellbirdRoomArt } from "../art/bellbird-rooms.js";
 import { terraceArt } from "../art/terrace.js";
 import { crowdArt, crowdLevel, crowdSplit, coachArt, CHAT, chatBubble } from "../art/coachcrowd.js";
 import * as XV from "../art/village-extras.js";
+import * as HB from "./haber.js";
 import { coastArt } from "../art/coast.js";
 import { coastRoomArt } from "../art/coast-rooms.js";
 import { tablelandsArt } from "../art/tablelands.js";
@@ -1793,7 +1794,7 @@ function ctx(){
   else if (ppView && scene === "bv_hpaper") h = ppView === "pp_rack" ? WR.rackPanel(F) : ppView === "pp_wrap" ? WR.wrapPanel(F, wrSt, {where: "paperie"}) : PP.paperPanel(F, ppView, {day: dayKey(), came: ppCame, lise: isHere("lvlise")});   // round 183, 185
   else if (fieldView === "gwrap" && scene === "giftshop") h = WR.wrapPanel(F, wrSt, {where: "giftshop", table: giftState(F).wrapped});   // round 185
   else if (bbRoom && townOf(scene) && TOWNS[townOf(scene)].by === "van") { const evanOn = inParty(F, "evan") && !evanNight(), tp = tripOn(F) ? tripOn(F).party : [];
-    h = bbRoom === "balloon" ? BBA.balloonPanel(F, bbSt.flight, {hm: sgHM(), party: tp}) : bbRoom === "riddle" ? BBA.riddlePanel(F, bbSt.riddle) : bbRoom === "berries" ? BBA.berriesPanel(F, bbSt.berries, evanOn)
+    h = /^bv_hhaber/.test(bbRoom) ? HB.haberPanel(F, bbRoom, hbSt) : bbRoom === "balloon" ? BBA.balloonPanel(F, bbSt.flight, {hm: sgHM(), party: tp}) : bbRoom === "riddle" ? BBA.riddlePanel(F, bbSt.riddle) : bbRoom === "berries" ? BBA.berriesPanel(F, bbSt.berries, evanOn)
       : bbRoom === "dip" ? BBA.dipPanel(F, bbSt.dip, evanOn) : bbRoom === "joey" ? BBA.joeyPanel(F, bbSt.joey, evanOn) : bbRoom === "canoe" ? BBA.canoePanel(F, bbSt.canoe, evanOn, bbSt.paid)
       : bbRoom === "fire" ? BBA.firePanel(F, bbSt.bag, {hm: sgHM(), folk: FIRE_FOLK.some(isHere)})
       : bbRoom === "surf" ? CRA.surfPanel(F, bbSt.surf, evanOn, bbSt.paid) : bbRoom === "whales" ? CRA.whalePanel(F, bbSt.whale, evanOn) : bbRoom === "glow" ? CRA.glowPanel(F, bbSt.glow, {hm: sgHM(), evan: evanOn})
@@ -2145,6 +2146,7 @@ function ctx(){
       speak(got ? `You carry ${n} home, still a bit wet. It's a keepsake now: it can go on a wall at home.` : `Another go at ${n}. Better than the last, Dad says, and he means it.`, 6000); save(); }
     ctx(); });
   // Bellbird Valley's activities (round 143: bbacts.js)
+  if (bbRoom && /^bv_hhaber/.test(bbRoom)) HB.wireHaber(c, F, hbSt, {say: l => speak(l, 5000), flash, sfx: k => sfx(k, true), save: () => save(true), rerender: () => ctx()});   // round 324: Bobbins & Bolts
   c.querySelectorAll("[data-bba]").forEach(b => b.onclick = () => { const [a, v] = b.dataset.bba.split(":"), evanOn = inParty(F, "evan") && !evanNight(), ev = (l, d = 1600) => { if (evanOn) setTimeout(() => evanSays(pick(l)), d); }, tp = tripOn(F) ? tripOn(F).party : [];
     if (a === "open") { bbRoom = v; bbSt = {}; sfx("paper", true); }
     // the balloon
@@ -2835,6 +2837,7 @@ let loftView = false;   // round 132: the drying loft over the barrel shed (loft
 let cinqueView = null, ctSt = {};
 let lunchView = null, occView = null, trvSt = null, pntSt = null, mullSt = {};   // round 152: occView "trivia" or "paint" on the terrace (occasions.js)
    // round 146: the bookings book ("book") and the long table ("table") on the terrace
+let hbSt = {};   // round 324: the haberdashery panel (which family of fabrics is showing)
 let bbRoom = null, bbSt = {}, ppView = null, ppCame = 0, wrSt = {};   // wrSt: the gift being wrapped (round 185)   // round 183: the paperie's station panels (paperie.js)
    // round 142: Bellbird Valley's room panels (bbrooms.js) and, round 143, its activities (bbacts.js)
 let bvView = null, bvRegion = null;   // round 148: which page of the road map (vines, coast)   // round 141: Bellbird Valley's road map ("map") and passport ("passport")   // round 132: Cinque Terre's room panels and activities (cinque.js)

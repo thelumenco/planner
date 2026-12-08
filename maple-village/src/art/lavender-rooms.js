@@ -3,6 +3,7 @@
 // helpers these share): busy round the edges, the middle of the floor clear, one thing in the middle of the back to tap.
 import { sk } from "./scenes.js";
 import { paperRoomArt } from "./paperie-room.js";
+import { FABRICS } from "../data/fabrics.js";
 import { rLab as lab, rG as g, rSpot as spot, rHov as hovE, rExit as exit, rWall as wall, rFloor as floor, rWin as win, rShelf as shelfUnit, rJars as jars, rBottles as bottlesF, rCounter as counter, rTable as table, rChair as chair, rPlant as plant, rCrate as crateOf, rFrame as frame, rSign as signText } from "./bellbird-rooms.js";
 
 const O = `stroke="#3a2e28" stroke-width=".6"`;
@@ -145,7 +146,23 @@ function chapelRoom(){
   return floor(200, "#E8D9B8", "flags") + back + pews + rope + altar + exit("#8A7A62");
 }
 
+/* ---------- round 324: Bobbins & Bolts, the haberdashery at the Old Bridge ---------- */
+// the bolts on the back wall in every colour, the counter (the fabric by the metre), the cutting table on the left
+// and the sewing table on the right
+function haberRoom(){
+  const keys = Object.keys(FABRICS), bolt = (x, y, k) => `<rect x="${x}" y="${y}" width="15" height="34" rx="2" fill="${FABRICS[k].col}" ${O}/><rect x="${x + 2}" y="${y + 3}" width="11" height="2" fill="${FABRICS[k].col2}" opacity=".7"/>`;
+  const wallBolts = g(sk(`<rect x="20" y="24" width="480" height="164" rx="3" style="fill:#8A6A52"/>${[0, 1, 2, 3].map(r => `<rect x="24" y="${66 + r*40}" width="472" height="4" style="fill:#6B5444"/>`).join("")}`, `<rect x="20" y="24" width="480" height="164" rx="3"/>`)
+    + [0, 1, 2, 3].map(r => keys.slice(0, 26).filter((_, i) => i % 4 === r).map((k, i) => bolt(30 + i*48 + (r % 2)*20, 30 + r*40, k)).join("")).join(""));
+  const spools = g([0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${178 + i*21}" y="228" width="14" height="14" rx="2" fill="${FABRICS[keys[(i*4 + 1) % keys.length]].col}" ${O}/><rect x="${176 + i*21}" y="226" width="18" height="3" rx="1" fill="#C9A27E" ${O}/>`).join(""));
+  const ctr = spot("bv_hhaber", 260, 330, "The counter: fabric by the metre", hovE(260, 320, 110, 16), sk(counter(150, 250, 220, "#9A7CC8", "#C9A27E"), `<rect x="150" y="250" width="220" height="46" rx="4"/>`) + spools + g(`<path d="M300 246 q8 -10 16 0" fill="none" stroke="#E8C060" stroke-width="2.4"/><rect x="330" y="236" width="24" height="10" rx="2" fill="#F3C969" ${O}/>`) + lab(260, 346, "Fabric by the metre", "#E6DCF3"));
+  const cut = spot("bv_hhabercut", 110, 470, "The cutting table", hovE(110, 474, 64, 12), sk(`<rect x="44" y="436" width="132" height="34" rx="3" style="fill:#C9A27E"/><rect x="50" y="470" width="8" height="26" style="fill:#8A6A52"/><rect x="162" y="470" width="8" height="26" style="fill:#8A6A52"/>`, `<rect x="44" y="436" width="132" height="34" rx="3"/>`)
+    + g(`<rect x="52" y="440" width="116" height="5" fill="#F3D98A" ${O}/>${Array.from({length: 12}, (_, i) => `<path d="M${56 + i*9.5} 440 v${i % 2 ? 2 : 4}" stroke="#3a2e28" stroke-width=".6"/>`).join("")}<rect x="70" y="450" width="50" height="14" fill="${FABRICS.floral.col}" ${O}/><circle cx="140" cy="455" r="4" fill="none" stroke="#E8913A" stroke-width="2"/><circle cx="150" cy="455" r="4" fill="none" stroke="#E8913A" stroke-width="2"/><path d="M143 455 l14 -8 M147 455 l12 6" stroke="#9AA0A6" stroke-width="1.6"/>`) + lab(110, 512, "Cutting table", "#F6E3B4"));
+  const sew = spot("bv_hhabersew", 410, 470, "The sewing table", hovE(410, 474, 64, 12), sk(`<rect x="344" y="436" width="132" height="34" rx="3" style="fill:#C9A27E"/><rect x="350" y="470" width="8" height="26" style="fill:#8A6A52"/><rect x="462" y="470" width="8" height="26" style="fill:#8A6A52"/>`, `<rect x="344" y="436" width="132" height="34" rx="3"/>`)
+    + g(`<path d="M372 446 v-26 h44 v10 h-8 v16z" fill="#FFFDF6" ${O}/><circle cx="380" cy="424" r="3" fill="#C8323A"/><path d="M408 430 v10" stroke="#3a2e28" stroke-width="1"/><path d="M430 448 h34 l-4 -10 h-26z" fill="#C9A06A" ${O}/>${[0, 1, 2].map(i => `<rect x="${434 + i*9}" y="441" width="8" height="6" fill="${FABRICS[["vblush", "gsage", "dotsnavy"][i]].col}" ${O}/>`).join("")}`) + lab(410, 512, "Sewing table", "#F4C7CF"));
+  return floor(200, "#E8D9C8", "boards") + wall("#F3E6EE") + wallBolts + plant(30, 600, .8) + plant(490, 600, .8) + cut + sew + ctr + exit("#9A7CC8");
+}
+
 const ROOMS = {bv_hpaper: paperRoomArt, bv_hstill: stillRoom, bv_hshop: lavShopRoom, bv_htea: teaRoom, bv_hboul: boulRoom, bv_hnougat: nougatRoom, bv_hcafe: cafeRoom,
   bv_hperfume: perfumeRoom, bv_hsavon: savonRoom, bv_hglass: glassRoom, bv_hhoney: honeyRoom, bv_hcandle: candleRoom, bv_hkitchen: kitchenRoom,
-  bv_hepicerie: epicerieRoom, bv_hglace: glaceRoom, bv_hmill: millRoom, bv_hfromage: fromageRoom, bv_hbistro: bistroRoom, bv_hchapel: chapelRoom};
+  bv_hepicerie: epicerieRoom, bv_hglace: glaceRoom, bv_hmill: millRoom, bv_hhaber: haberRoom, bv_hfromage: fromageRoom, bv_hbistro: bistroRoom, bv_hchapel: chapelRoom};
 export const lavenderRoomArt = scene => (ROOMS[scene] || stillRoom)();
