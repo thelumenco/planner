@@ -3028,3 +3028,5 @@ Mel: villagers' story chapters read as broken-up speech without context; thank-y
 
 ## Round 324: Bobbins & Bolts, the haberdashery at the Old Bridge (Mel: "Can I have more cloth/fabric/velvet options for the ribbon. Like a haberdasher in the country somewhere ... I want a big range"; "Old Bridge, and do 1, 2 and 5")
 - data/fabrics.js (30 fabrics, six families), game/haber.js (buy by the metre, cut into bows, pinking shears, sachets, patchwork, three panels), wrap.js (fabric ribbons and fabric wraps), paper-icons.js and icons.js (fabric, reel, bundle, sachet, cushion, quilt), lavender data/art/rooms (the shop on the riverbank, Mireille, the room with three spots), core.js routing. Port doc section 27. Pictures: screens-bottom-row/round324-*.png.
+
+## Build v255 (round 324) published at Mel's say-so without a full run; the round 324 unit checks and the Bobbins & Bolts browser block passed. Section 27 sent to the public session.
