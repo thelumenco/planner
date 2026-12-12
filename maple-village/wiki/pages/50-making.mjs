@@ -22,6 +22,8 @@ import { BOX as TRAVEL_BOX, TRADE } from "../../src/game/contacts.js";
 import { APERITIVO, CLUB_FROM, CLUB_TO, DISCO_FROM, DISCO_TO } from "../../src/game/tours.js";
 import { esc, ico, coin, lede, hm } from "../lib.mjs";
 import { dur, seasonsText, icon, nameOf, named, sell, T, h2, h3, box, who, needs, literal } from "./40-farming.mjs";
+import * as FBR from "../../src/data/fabrics.js";
+import * as HBR from "../../src/game/haber.js";
 
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const list = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a.join("");
@@ -331,6 +333,11 @@ function tailorPage(){
     + T(["Pattern", "Extra"], pats)
     + h3("colours", "Colours") + `<p>${swatch}</p>`
     + h3("buttons", "Buttons") + T(["Buttons", "Price"], buttons)
+    + h3("ribbons", "Ribbon fabrics, bows, sachets and patchwork")
+    + `<p>On the counter's Ribbon fabrics tab, Ada sells ${Object.keys(FBR.FABRICS).length} ribbon fabrics by the metre, in six families: ${Object.values(FBR.FAMS).join(", ").toLowerCase()}. They cost ${coin(Math.min(...Object.values(FBR.FABRICS).map(f => f.price)))} to ${coin(Math.max(...Object.values(FBR.FABRICS).map(f => f.price)))} a metre, and she'll cut a metre into bows for ${coin(HBR.CUT_FEE)} more.</p>`
+    + `<ul class="plain"><li><b>The cutting table:</b> a metre makes ${HBR.BOWS} ribbon bows (${HBR.BOWS + 1} with pinking shears, ${coin(HBR.SHEARS)}), and leaves an offcut.</li>
+      <li><b>The sewing table:</b> an offcut and a bunch of lavender sew two lavender sachets; ${HBR.CUSHION} offcuts make a patchwork cushion, and ${HBR.QUILT} a patchwork quilt. Sachets and patchwork can go on your Christmas market stall.</li>
+      <li><b>Wrapping:</b> the bows tie any wrapped gift (velvet, satin, lace, lamé and tartan add a little more to its price), and a metre of fabric can wrap a gift itself, knotted on top (no stamp on cloth).</li></ul>`
     + h2("tailor", "Idris the tailor", "tailor")
     + `<p>Choose a garment, a fabric from your sewing basket and the details, with a live preview on you. A garment takes a few pieces of one fabric (a long one a piece more). His fee is paid when you finalise; it's ready the next morning from ${SW.READY_HOUR}am. Collect it and it's in your wardrobe.</p>`
     + T(["Garment", "Pieces", "His fee", "Choices"], garments)

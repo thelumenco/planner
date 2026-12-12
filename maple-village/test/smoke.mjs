@@ -731,7 +731,7 @@ if (want("\ntasting room")) try {
     localStorage.setItem("fox.fox", JSON.stringify(f)); Object.keys(localStorage).filter(k => /^stub:.*\/fox$/.test(k)).forEach(k => localStorage.setItem(k, JSON.stringify(f))); });
   await page.goto(url + "?reset=1&seed=1&date=2026-10-09&time=16:00"); await page.waitForTimeout(800);
   // the kitchen behind the wine shop: ingredients from the backpack, the oven, the stove and the tapas of the day
-  await page.goto(url + "?seed=1&time=18:00&menupatch=1"); await page.waitForTimeout(1200);
+  await page.goto(url + "?seed=1&time=18:00&menupatch=1&date=2026-10-09")   /* (a fixed autumn day) */; await page.waitForTimeout(1200);
   await page.click('[data-open="bag"]'); await page.waitForTimeout(300);
   check(await page.locator('#bag [data-kit="potato"]').count() === 1, "garden crops in the backpack can be sent to the kitchen");
   await page.click('#bag [data-kit="potato"]'); await page.waitForTimeout(300);
@@ -1823,6 +1823,25 @@ if (want("\nScoop Shack upgrades")) try {
   // Scoop Shack upgrades: buy them from the catalogue; the dip station's room (dips and toppings to buy, make a dipped
   // one to give), the honesty freezer's coin box filling while the shop's shut, and the delivery bike
   console.log("\nScoop Shack upgrades");
+  { // round 324: ribbon fabrics, bows, sachets and patchwork at Ada's haberdashery
+    const hb = await import(new URL("../src/game/haber.js", import.meta.url)), fbm = await import(new URL("../src/data/fabrics.js", import.meta.url)), wr = await import(new URL("../src/game/wrap.js", import.meta.url));
+    const it = await import(new URL("../src/data/items.js", import.meta.url)), ic = await import(new URL("../src/art/icons.js", import.meta.url)), xm = await import(new URL("../src/game/xmas.js", import.meta.url)), sp = ic.icon("sparkle");
+    const keys = Object.keys(fbm.FABRICS);
+    check(keys.length >= 30 && keys.every(k => /^[a-z]+$/.test(k) && it.ITEMS["fab_" + k] && it.ITEMS["rb_" + k] && wr.RIBBONS[k] && !wr.RIBBONS[k].price) && keys.every(k => ic.icon("fab_" + k) !== sp && ic.icon("rb_" + k) !== sp)
+      && Object.keys(fbm.FAMS).every(fm => keys.some(k => fbm.FABRICS[k].fam === fm)) && keys.every(k => fbm.FABRICS[k].price >= 3 && fbm.FABRICS[k].price <= 10),
+      `thirty fabric bolts in six families, each a metre, a ribbon and its own picture, 3 to 10 coins a metre (${keys.length}) (round 324)`);
+    const F = {coins: 50, inv: {box4: 1, bq_lavender: 1}};
+    check(hb.buyMetre(F, "vplum") && F.coins === 42 && F.inv.fab_vplum === 1 && hb.cutMetre(F, "vplum") === 4 && F.inv.rb_vplum === 4 && !F.inv.fab_vplum && F.haber.scraps === 1
+      && hb.buyMetre(F, "gred", true) && F.coins === 37 && F.inv.rb_gred === 4 && F.haber.scraps === 2 && !wr.buyReel(F, "vplum"),
+      "buy a metre and cut it into four bows (leaving an offcut), or have Ada cut it for a coin more; fabric ribbons aren't sold as reels");
+    check(hb.sewSachets(F) === 2 && F.inv.lav_sachet === 2 && !F.inv.bq_lavender && F.haber.scraps === 1 && !hb.sewSachets(F) && !hb.sewPatchwork(F, "cushion") && xm.stallGood("lav_sachet") && xm.stallGood("pw_quilt"),
+      "an offcut and a bunch of lavender sew two sachets; patchwork waits for enough offcuts; sachets and patchwork can go on the Christmas stall");
+    F.haber.scraps = 16; F.coins = 30;
+    check(hb.sewPatchwork(F, "quilt") === "pw_quilt" && F.haber.scraps === 0 && it.ITEMS.pw_quilt.price > it.ITEMS.pw_cushion.price && hb.buyShears(F) && F.coins === 5 && hb.bowsPer(F) === 5,
+      "sixteen offcuts make a quilt; pinking shears (25) give five bows a metre");
+    F.inv.fab_floral = 1; const id = wr.wrapIt(F, {item: "box4", paper: "fab_floral", ribbon: "vplum", stamp: "bee"}), W = it.ITEMS[id];
+    check(id && /wrapped in meadow floral/.test(W.n) && /^fwr_floral_vplum_none$/.test(W.ico) && ic.icon(W.ico) !== sp && W.price === it.ITEMS.box4.price + 3 + 2 && !F.inv.fab_floral && F.inv.rb_vplum === 3,
+      "a metre of fabric wraps a gift, knotted on top, with a velvet bow (no stamp on cloth): worth five more than unwrapped"); }
   { // round 322: every item has a picture, and the village dresses up for Christmas
     const ic = await import(new URL("../src/art/icons.js", import.meta.url)), it = await import(new URL("../src/data/items.js", import.meta.url)); await import(new URL("../src/game/bikesend.js", import.meta.url));
     const vx = await import(new URL("../src/art/village-extras.js", import.meta.url)), spark = ic.icon("sparkle");
@@ -5627,6 +5646,28 @@ if (want("\nThe coach party you can see, and Tomo's bike (round 317)")) try {
   const ride = await page.locator("#actors .rideby").count(), arm = ride ? await page.locator("#actors .rideby .armL").first().evaluate(n => getComputedStyle(n).animationName) : "";
   await page.evaluate(() => window.__hbScene("wineshop")); await page.waitForTimeout(1500);
   check(ride === 1 && arm === "none" && await page.locator("#actors .rideby").count() === 0, `Tomo rides by with his hands on the handlebars (arms: ${arm || "no ride"}), and his ride doesn't follow you indoors`);
+  await page.close();
+} catch (e) { errors.push("FAIL (threw): " + String(e && e.message || e).split("\n")[0]); console.log("  ✗ threw: " + String(e && e.message || e).split("\n")[0]); }
+if (want("\nRibbon fabrics at Ada's haberdashery (round 324)")) try {
+  console.log("\nRibbon fabrics at Ada's haberdashery (round 324)");
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.on("pageerror", e => errors.push(`haberdashery pageerror: ${e.message}`));
+  await page.goto(url + "?reset=1&seed=1&time=11:00&date=2026-10-14"); await page.waitForTimeout(1500);
+  await page.evaluate(() => { const F = window.__hbGame.F(); F.coins = 300; F.inv = {...F.inv, bq_lavender: 1}; window.__hbGame.save(); });
+  await page.evaluate(() => window.__hbScene("haberdash")); await page.waitForTimeout(1500);
+  check(await page.locator('#world [data-spot="habtable"]').count() === 1 && await page.locator('#world [data-spot="habsew"]').count() === 1, "Ada's haberdashery has a cutting table and a sewing table");
+  await page.locator('#world [data-spot="habcounter"]').dispatchEvent("click"); await page.waitForSelector('#ctx [data-sew="tab:ribbons"]', { timeout: 20000 });
+  await page.click('#ctx [data-sew="tab:ribbons"]'); await page.waitForSelector('#ctx [data-hb="buy:vplum"]', { timeout: 20000 });
+  await page.click('#ctx [data-hb="buy:vplum"]'); await page.waitForTimeout(300);
+  await page.click('#ctx [data-hbcut]'); await page.waitForTimeout(300); await page.click('#ctx [data-hb="fam:festive"]'); await page.waitForTimeout(300); await page.click('#ctx [data-hb="buycut:tartan"]'); await page.waitForTimeout(300);
+  let f = await page.evaluate(() => window.__hbGame.F());
+  check(f.inv.fab_vplum === 1 && f.inv.rb_tartan === 4 && f.coins === 300 - 8 - 7, `the counter's Ribbon fabrics tab: a metre of plum velvet, and a metre of tartan Ada cuts into bows (coins ${f.coins})`);
+  await page.click("#ctx [data-close]").catch(() => {});
+  await page.locator('#world [data-spot="habtable"]').dispatchEvent("click"); await page.waitForSelector('#ctx [data-hb="cut:vplum"]', { timeout: 20000 }); await page.click('#ctx [data-hb="cut:vplum"]'); await page.waitForTimeout(300);
+  await page.click("#ctx [data-close]").catch(() => {});
+  await page.locator('#world [data-spot="habsew"]').dispatchEvent("click"); await page.waitForSelector('#ctx [data-hb="sachet"]', { timeout: 20000 }); await page.click('#ctx [data-hb="sachet"]'); await page.waitForTimeout(300);
+  f = await page.evaluate(() => window.__hbGame.F());
+  check(f.inv.rb_vplum === 4 && !f.inv.fab_vplum && f.inv.lav_sachet === 2 && f.haber.scraps === 1, "cut the velvet into four bows at the cutting table, then sew two lavender sachets from an offcut");
   await page.close();
 } catch (e) { errors.push("FAIL (threw): " + String(e && e.message || e).split("\n")[0]); console.log("  ✗ threw: " + String(e && e.message || e).split("\n")[0]); }
 if (want("\nThe wiki covers every destination (round 227)")) try {

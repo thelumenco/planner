@@ -628,3 +628,21 @@ for line. (A friend's question, "Where's the fruit bowl though": the bowl was on
   villager's own hat. npcs.js uses snow gear instead of rain gear in December. core.js `dressRain` puts the player in a
   red bobble hat and scarf (this edition has no child to dress).
 - Test: the round 323 checks in "Scoop Shack upgrades" (the November shower day is 3 November in this edition).
+
+## Round 324 (adapted): ribbon fabrics, bows, sachets and patchwork at Ada's haberdashery
+
+The personal edition opened a new shop for this (Bobbins & Bolts at the Old Bridge). Here it's folded into Ada's
+haberdashery on Makers' Lane instead, so there's one fabric shop.
+- data/fabrics.js (as the source): 30 ribbon fabrics in six families, `ribbonBonus`, `fabricLc`.
+- game/haber.js: buy by the metre (Ada cuts it into bows for 1 coin more); the cutting table makes 4 bows a metre and an
+  offcut (5 with pinking shears, 25 coins); the sewing table: two lavender sachets from an offcut and a bunch of
+  lavender, a patchwork cushion from 6 offcuts, a quilt from 16. `haberPanel(F, "cut" | "sew" | counter)`; the sachet
+  goes to friends (`to: "family"`).
+- game/tailor.js: Ada's panel has a "Ribbon fabrics" tab (the counter part of `haberPanel`). data/world.js: the
+  haberdashery's cutting table now cuts ribbon, and a new Sewing table station (E, [272, 300]). core.js opens the
+  tables' panels (`habSt.room`) while Ada's open, and wires `HB.wireHaber`.
+- game/wrap.js, art/paper-icons.js (as the source): fabrics are ribbons too (no reel price, so not on the reel racks);
+  a metre of fabric wraps a gift (`fwr_` icon, +3, no stamp); velvet, satin, lace, lamé and tartan bows add 2.
+  art/icons.js: the sachet, cushion and quilt. xmas.js `stallGood` takes `craft` items.
+- Wiki: a section on the Tailor and haberdashery page.
+- Tests: the round 324 checks in "Scoop Shack upgrades", and "Ribbon fabrics at Ada's haberdashery (round 324)".

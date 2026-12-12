@@ -131,7 +131,7 @@ const art = name => {
       `<path d="M5 3h14l-1 18H6zM5 6.5h14"/><path d="M7 4.8h1.5M10 4.8h1.5M13 4.8h1.5" stroke-dasharray="1 1"/><g transform="translate(7 8) scale(.42)" stroke-width="2.6">${inner[1]}</g>`];
   }
   if (!I[name] && name.startsWith("pp")) { const pi = paperIcon(name); if (pi) return pi; }
-  if (!I[name] && /^(wrp_|rb_|tag_|stamp_|gw_)/.test(name)) { const wi = wrapIcon(name); if (wi) return wi; }   // round 185: wrapping
+  if (!I[name] && /^(wrp_|rb_|tag_|stamp_|gw_|fab_|fwr_)/.test(name)) { const wi = wrapIcon(name); if (wi) return wi; }   // round 185: wrapping
   if (!I[name] && name.startsWith("dpc_")) { const di = dipIcon(name); if (di) return di; }   // round 223: a dipped cone or waffle, as picked at the dip bar
   if (!I[name] && /^(balm_|lipoil_|beeswax$)/.test(name)) { const li = lipIcon(name); if (li) return li; }   // round 187: lip balms and oils   // round 183: the paperie's batch at every step
   return I[name] || I.sparkle;
@@ -243,6 +243,13 @@ I.treehouse = [`<circle cx="12" cy="9" r="7.5" ${f(C.sage)}/><path d="M8 11h8v5H
 // round 322: the plate of tapas Tomo delivers
 I.tapas_dish = [`<ellipse cx="12" cy="15" rx="9.5" ry="5" ${f("#C46A4A")}/><ellipse cx="12" cy="13.5" rx="7.5" ry="3.4" ${f("#F3C969")}/><circle cx="9" cy="13" r="1.6" ${f("#E8704C")}/><circle cx="12.5" cy="12.4" r="1.6" ${f("#7FA35A")}/><circle cx="15" cy="13.8" r="1.6" ${f("#E8704C")}/>`,
   `<ellipse cx="12" cy="15" rx="9.5" ry="5"/><ellipse cx="12" cy="13.5" rx="7.5" ry="3.4"/><path d="M2.5 14.5q-1.5 -2 .8 -2.6M21.5 14.5q1.5 -2 -.8 -2.6M15 9l4 -5"/>`];
+// round 324: from the haberdashery's sewing table
+I.lav_sachet = [`<path d="M6 9h12v11H6z" ${f("#E6DCF3")}/><path d="M6 9l2 -3h8l2 3z" ${f("#D6CBEE")}/><path d="M9 9.5h6v1.8H9z" ${f("#9A7CC8")}/><path d="M10.5 9.5q-2.5 -3 -4 -1.4q1.4 2 4 1.4zM13.5 9.5q2.5 -3 4 -1.4q-1.4 2 -4 1.4z" ${f("#9A7CC8")}/>${[[9, 14], [12, 16], [15, 13.5], [10.5, 18], [14, 18.5]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx=".7" ry="1.2" ${f("#9A7CC8")}/>`).join("")}`,
+  `<path d="M6 9h12v11H6zM6 9l2 -3h8l2 3"/>`];
+I.pw_cushion = [`<rect x="3.5" y="6" width="17" height="13" rx="3" ${f("#F4C7CF")}/><rect x="4.5" y="7" width="7.5" height="5.5" ${f("#9AA9DD")}/><rect x="12" y="7" width="7.5" height="5.5" ${f("#F3C969")}/><rect x="4.5" y="12.5" width="7.5" height="5.5" ${f("#9CC27E")}/><rect x="12" y="12.5" width="7.5" height="5.5" ${f("#E8899A")}/>`,
+  `<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M12 7v11M4.5 12.5h15" stroke-dasharray="1 .8"/>`];
+I.pw_quilt = [`<path d="M3 6h18v13H3z" ${f("#FFFDF6")}/>${[0, 1, 2, 3].map(i => [0, 1, 2].map(j => `<rect x="${3.4 + i*4.3}" y="${6.4 + j*4.1}" width="4" height="3.8" ${f(["#E8899A", "#9AA9DD", "#F3C969", "#9CC27E", "#C9A6E0", "#F08A5C"][(i + j*2) % 6])}/>`).join("")).join("")}`,
+  `<path d="M3 6h18v13H3zM7.3 6v13M11.6 6v13M15.9 6v13M3 10.3h18M3 14.4h18" stroke-dasharray="1 .7"/>`];
 I.hammock = [`<path d="M5 10q7 7 14 0z" ${f(C.peach)}/>`, `<path d="M3 20V6M21 20V6M3 9l2 1M21 9l-2 1"/><path d="M5 10q7 7 14 0z"/><path d="M8 12.5l1-1.5M12 14l.5-2M16 12.5l-1-1.5" opacity=".6"/>`];
 I.hearth = [`<path d="M12 3c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.5 1.2-3.8 2.3-5 .3 1.6 1 2.6 2 3 0-3.3.2-5.8 1.2-8.5z" ${f("#F6A23A")}/><path d="M12 13c.6 1.6 2.4 2.4 2.4 4.3a2.4 2.4 0 0 1-4.8 0c0-1.3.9-2.3 2.4-4.3z" ${f("#FFE08A")}/>`, `<path d="M12 3c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.5 1.2-3.8 2.3-5 .3 1.6 1 2.6 2 3 0-3.3.2-5.8 1.2-8.5z"/>`];
 I.broom = [`<path d="M7 14l-3.5 6.5c2 .8 4.5.6 6.5-.4l1.5-4.4z" ${f(C.butter)}/>`, `<path d="M19.5 3.5L10 15"/><path d="M7 14l-3.5 6.5c2 .8 4.5.6 6.5-.4l1.5-4.4zM8 15.5l-2 4.4M9.8 16.4l-1.3 3.6M7 14l4 1.7"/>`];

@@ -280,11 +280,12 @@ export const ROOMS = {
     ["nook","Reading nook","C","nook",null,"Comfy chair, good lamp."],
     ["digest","Bookcase","E","bookcase",null,"Juniper's favourites, shelved by feeling, not alphabet."]]},
   // Ada's haberdashery (sewing.js, tailor.js): bolts of fabric, the button jar, and the cutting counter where you buy
-  haberdash: {name:"Ada's haberdashery", wall:"#F7E3E6", trim:"var(--blush)", pos:{A:[400,530], B:[420,262], C:[130,530], D:[130,320]}, stations:[
+  haberdash: {name:"Ada's haberdashery", wall:"#F7E3E6", trim:"var(--blush)", pos:{A:[400,530], B:[420,262], C:[130,530], D:[130,320], E:[272,300]}, stations:[
     ["habcounter","Counter","A","counter",null,"Ada's counter: a brass ruler set into the wood, and the till."],
     ["bolts","Fabric bolts","B","shelf",null,"Bolts of cotton, linen, denim, wool and silk, every colour of the lane."],
     ["buttonjar","Button jar","C","craft",null,"A jar of buttons the size of a goldfish bowl. Ada knows every one."],
-    ["habtable","Cutting table","D","table",null,"Where Ada cuts your pieces, with scissors older than the lane."]]},
+    ["habtable","Cutting table","D","table",null,"A long table worn smooth, a brass yardstick in the edge: cut a metre of ribbon fabric into bows here."],
+    ["habsew","Sewing table","E","table",null,"A sewing machine under a lamp and a basket of offcuts: lavender sachets and patchwork."]]},   // round 324
   // Idris the tailor's: his cutting table, the rail of finished pieces, a sewing machine and a mirror
   tailor: {name:"Idris the tailor's", wall:"#EEE9F8", trim:"#B9A6E8", pos:{A:[400,530], B:[420,262], C:[130,530], D:[130,320]}, stations:[
     ["tailtable","Cutting table","A","table",null,"Pattern paper, pins and tailor's chalk. Tell Idris what you'd like."],

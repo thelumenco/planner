@@ -117,6 +117,7 @@ import { baliRoomArt } from "../art/bali-rooms.js";
 import { bellbirdRoomArt } from "../art/bellbird-rooms.js";
 import { terraceArt } from "../art/terrace.js";
 import * as XV from "../art/village-extras.js";
+import * as HB from "./haber.js";
 import { crowdArt, crowdLevel, crowdSplit, coachArt, CHAT, chatBubble } from "../art/coachcrowd.js";
 import { coastArt } from "../art/coast.js";
 import { coastRoomArt } from "../art/coast-rooms.js";
@@ -1227,6 +1228,7 @@ const slDraft = {text: "", focus: false, showText: false};
 function wireStorage(c){
   c.querySelectorAll("[data-ftab]").forEach(b => b.onclick = ev => { ev.stopPropagation(); homeView = b.dataset.ftab; slDraft.showText = false; sfx("tap"); ctx(); });
   c.querySelectorAll("[data-relook]").forEach(b => b.onclick = ev => { ev.stopPropagation(); sfx("paper", true); openSetup(F, {lookOnly: true, done: () => { applyWear(); save(true); speak("A new look. Very you.", 3500); }}); });
+  if (habView && scene === "haberdash") HB.wireHaber(c, F, habSt, {say: l => speak(l, 4500), flash, sfx, save, rerender: ctx});   // round 324
   c.querySelectorAll("[data-sew]").forEach(b => b.onclick = ev => { ev.stopPropagation(); const v = b.dataset.sew, i = v.indexOf(":"), a = i < 0 ? v : v.slice(0, i), x = i < 0 ? "" : v.slice(i + 1);
     if (["tab", "mat", "col", "pat"].includes(a)) { habSt[a] = x; sfx("tap"); }
     else if (a === "buy") { const k = `${habSt.mat || "cotton"}:${habSt.col || "#9CC27E"}:${habSt.pat || "plain"}`, c = TL.buyFabric(F, k, +x); if (c) { sfx("chaching"); flash(`${x} piece${x === "1" ? "" : "s"} of ${TL.fabricLabel(k)}`); save(); } }
@@ -1283,7 +1285,7 @@ function ctxBody(){
   if (selfView && !selfForce && !$("panel").hidden && !openView && (selfSt.pouring || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && $("ctx").contains(document.activeElement)))) return;   // never mid-pour or mid-sentence
   const c = $("ctx"); let h = "";
   if (guestView && scene === "guestroom") h = GU.guestBookHTML(F);
-  else if (habView && scene === "haberdash") h = TL.haberdasheryHTML(F, habSt, sewOpen());
+  else if (habView && scene === "haberdash") h = habSt.room && sewOpen() ? HB.haberPanel(F, habSt.room, habSt) : TL.haberdasheryHTML(F, habSt, sewOpen());
   else if (salonView && scene === "okadahouse") h = SA.salonHTML(F, salonSt, salonNow());
   else if (tailView && scene === "tailor") h = TL.tailorHTML(F, tailSt, sewOpen(), dayKey(), localHM());
   else if (homeView && (scene === "home" || scene === "garage")) h = homeView === "shelf" ? storePanel(F, "shelf", {owns: k => owns(F, k)}) : fridgeHead() + (homeView === "shoplist" ? SL.shopPanelHTML(F, slDraft.showText) : storePanel(F, "fridge", {owns: k => owns(F, k)}));
@@ -2699,7 +2701,8 @@ function arriveSpot(id){
   if (id === "mydoor") { setScene("room", INNER.room.arrive); return; }
   if (scene === "cottage" && id === "tea") { orView = "tea"; sfx("paper", true); render(); return; }
   if (id === "dine") sitAtTable();
-  if (scene === "haberdash" && ["habcounter", "bolts", "buttonjar", "habtable"].includes(id)) { habView = true; habSt.tab = id === "buttonjar" ? "buttons" : habSt.tab || "fabric"; sfx("paper", true); if (isHere("ada") && sewOpen()) npcSay("ada", pick(["What are we making?", "Gingham's on the left. Everything else is on the right. Mostly.", "Feel that linen. Go on."])); render(); return; }
+  // round 324: the cutting table and the sewing table open their own panels (game/haber.js)
+  if (scene === "haberdash" && ["habcounter", "bolts", "buttonjar", "habtable", "habsew"].includes(id)) { habView = true; habSt.room = id === "habtable" ? "cut" : id === "habsew" ? "sew" : null; habSt.tab = id === "buttonjar" ? "buttons" : habSt.tab || "fabric"; sfx("paper", true); if (isHere("ada") && sewOpen()) npcSay("ada", pick(["What are we making?", "Gingham's on the left. Everything else is on the right. Mostly.", "Feel that linen. Go on."])); render(); return; }
   // round 231: the treehouse: sit at the round window (the view follows the clock and the weather), your letters on the
   // shelf, and the floor cushions
   if (scene === "treehouse" && id === "thwindow") { hero.sitting = true; nodes.hero.classList.add("sit"); sfx("chime");

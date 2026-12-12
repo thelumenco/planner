@@ -7,6 +7,7 @@
 //   pockets, name, made})
 import { esc, dayKey } from "../util.js";
 import { ITEMS } from "../data/items.js";
+import { haberPanel } from "./haber.js";   // round 324: the ribbon fabrics, bows, sachets and patchwork
 import { MATERIALS, COLOURS, PATTERNS, BUTTONS, GARMENTS, OPT_NAMES, fabricKey, parseFabric, fabricName, fabricPrice, makingFee, piecesFor, READY_HOUR } from "../data/sewing.js";
 
 export const fabricLabel = k => fabricName(k).toLowerCase();
@@ -40,7 +41,7 @@ export function haberdasheryHTML(F, st, open){
   h += `<p class="sub">Bolts of fabric to the ceiling, a jar of buttons on the counter, and Ada with a tape measure round her neck. You have ${coin(F.coins)}.</p>`;
   // round 225: Ada always has every fabric and button in stock; say so plainly when you can't afford anything yet
   if (F.coins < Math.min(...Object.values(MATERIALS).map(m => m.price || 99), ...Object.values(BUTTONS).map(b => b.price))) h += `<p class="muted">Ada keeps every fabric, colour and button in stock, so there's always something here. You'll need a few coins first: earn them from your tasks and village requests, or by selling what you grow.</p>`;
-  h += `<div class="tabs" role="tablist">${[["fabric", "Fabric"], ["buttons", "Buttons"], ["basket", "Your basket"]].map(([t, n]) => `<button role="tab" data-sew="tab:${t}" aria-selected="${t === tab}">${n}</button>`).join("")}</div>`;
+  h += `<div class="tabs" role="tablist">${[["fabric", "Fabric"], ["ribbons", "Ribbon fabrics"], ["buttons", "Buttons"], ["basket", "Your basket"]].map(([t, n]) => `<button role="tab" data-sew="tab:${t}" aria-selected="${t === tab}">${n}</button>`).join("")}</div>`;
   if (tab === "fabric") {
     h += `<p class="sulabel">Material</p><div class="gchips">${Object.entries(MATERIALS).map(([m, d]) => chip("mat", m, m === mat, `${d.n} · ${d.price}`)).join("")}</div>
       <p class="muted">${esc(MATERIALS[mat].line)}</p>
@@ -49,6 +50,8 @@ export function haberdasheryHTML(F, st, open){
       <div class="row" style="align-items:center;gap:12px;margin:10px 0">${fabricSwatch(k, 56)}<div><b>${esc(fabricName(k))}</b><br><small>${coin(each)} a piece · you have ${s.fabric[k] || 0}</small></div></div>
       <div class="actions">${[1, 2, 3, 4].map(n => `<button class="btn small ${n === 1 ? "primary" : "alt"}" data-sew="buy:${n}" ${F.coins >= each*n ? "" : "disabled"}>${n} piece${n === 1 ? "" : "s"} · ${each*n}</button>`).join("")}</div>
       <p class="muted">A top takes 2 to 4 pieces of one fabric, a skirt or shorts 2, a dress 4 (one more if it's long). Idris next door does the making.</p>`;
+  } else if (tab === "ribbons") {
+    h += haberPanel(F, "counter", st);
   } else if (tab === "buttons") {
     h += `<p class="muted">A card of buttons does one garment.</p><ul class="hlist">${Object.entries(BUTTONS).map(([b, d]) => `<li><span><i class="btndot" style="background:${d.col}"></i> ${esc(d.n)} <small>· you have ${s.buttons[b] || 0}</small></span><button class="btn small alt" data-sew="btn:${b}" ${F.coins >= d.price ? "" : "disabled"}>${coin(d.price)}</button></li>`).join("")}</ul>`;
     // the loves round: a card of buttons to give, not to sew (Ada loves one; it goes in the backpack)
